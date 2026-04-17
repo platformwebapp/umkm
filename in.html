@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bangunjiwo Marketplace - Oleh-Oleh Khas Yogyakarta</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"DM Sans"', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            bark: { 50: '#faf6f1', 100: '#f0e6d6', 200: '#e0ccad', 300: '#cda97a', 400: '#b8864e', 500: '#a06f3a', 600: '#8a5a2e', 700: '#6e4626', 800: '#5b3a22', 900: '#4c311e' },
+            sage: { 50: '#f4f7f4', 100: '#e2eae1', 200: '#c5d5c3', 300: '#9db89a', 400: '#74976f', 500: '#587b53', 600: '#446240', 700: '#374f34', 800: '#2e402c', 900: '#263525' },
+            clay: { 50: '#fdf5f0', 100: '#fae8db', 200: '#f4ceb6', 300: '#ebab86', 400: '#e08754', 500: '#d66d33', 600: '#c25728', 700: '#a14523', 800: '#823922', 900: '#6d311e' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    .product-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .product-card:hover { transform: translateY(-8px); box-shadow: 0 24px 48px -12px rgba(74,50,30,0.2); }
+    .filter-btn { transition: all 0.25s ease; }
+    .filter-btn.active { background-color: #8a5a2e; color: white; }
+    .toast-enter { animation: toastIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+    .toast-exit { animation: toastOut 0.3s ease forwards; }
+    @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes toastOut { from { opacity: 1; } to { transform: translateY(-10px); opacity: 0; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-up { animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards; opacity: 0; }
+    .badge-pop { animation: pop 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.4); } 100% { transform: scale(1); } }
+    .star-filled { color: #d4a24e; }
+    .star-empty { color: #d5cfc6; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #faf6f1; }
+    ::-webkit-scrollbar-thumb { background: #cda97a; border-radius: 4px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-white font-body text-bark-900 overflow-auto">
+  <div id="app" class="w-full h-full overflow-auto"><!-- Navbar Marketplace Style -->
+   <nav class="sticky top-0 z-50 bg-white border-b border-bark-200/40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+     <div class="flex items-center justify-between gap-4 mb-4">
+      <div class="flex items-center gap-3 flex-1">
+       <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-clay-500 to-bark-700 flex items-center justify-center shadow-lg flex-shrink-0">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="#f0e6d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+         <path d="M12 2c6.627 0 12 2.687 12 6v8c0 3.313-5.373 6-12 6S0 19.313 0 16V8c0-3.313 5.373-6 12-6z" /><ellipse cx="12" cy="2" rx="12" ry="2" fill="#f0e6d6" opacity="0.3" />
+        </svg>
+       </div>
+       <div class="min-w-0">
+        <h1 id="nav-shop-name" class="font-display font-bold text-lg text-bark-900">Bangunjiwo Oleh-Oleh</h1>
+        <p class="text-xs text-bark-500">Yogyakarta • Resmi ✓</p>
+       </div>
+      </div>
+      <div class="flex items-center gap-3">
+       <div class="flex items-center gap-1.5 bg-sage-50 px-3 py-1.5 rounded-lg"><i data-lucide="star" style="width:16px;height:16px;" class="text-amber-500 fill-amber-500"></i> <span id="nav-rating" class="text-sm font-bold text-bark-800">4.8</span> <span class="text-xs text-bark-500">(2.3K)</span>
+       </div><button id="cart-btn" class="relative flex items-center gap-2 bg-clay-500 hover:bg-clay-600 text-white px-4 py-2.5 rounded-lg transition-colors font-semibold text-sm shadow-md hover:shadow-lg" aria-label="Keranjang belanja"> <i data-lucide="shopping-bag" style="width:18px;height:18px;"></i> <span class="hidden sm:inline">Keranjang</span> <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span> </button>
+      </div>
+     </div>
+     <div class="relative">
+      <div class="absolute left-4 top-1/2 -translate-y-1/2 text-bark-300 pointer-events-none"><i data-lucide="search" style="width:18px;height:18px;"></i>
+      </div><input id="search-input" type="search" placeholder="Cari produk..." class="w-full pl-12 pr-4 py-3 bg-bark-50 border-2 border-bark-200 hover:border-clay-300 focus:border-clay-500 rounded-lg text-sm focus:outline-none focus:ring-0 transition-colors placeholder:text-bark-400 shadow-sm" aria-label="Cari produk">
+     </div>
+    </div>
+   </nav><!-- Hero Section / Toko Info -->
+   <header class="bg-gradient-to-br from-white to-bark-50/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center"><!-- Left: Toko Info -->
+      <div>
+       <div class="inline-flex items-center gap-2 bg-sage-100 text-sage-700 text-xs font-bold px-4 py-1.5 rounded-full mb-6 border border-sage-200"><i data-lucide="check-circle" style="width:14px;height:14px;"></i> Toko Resmi Bangunjiwo
+       </div>
+       <h1 id="hero-title" class="font-display font-800 text-4xl sm:text-5xl text-bark-900 leading-[1.2] mb-4">Cita Rasa Otentik, Langsung dari Tangan Pengrajin</h1>
+       <p id="hero-subtitle" class="text-bark-600 text-base sm:text-lg leading-relaxed mb-8 font-light">Bangunjiwo Oleh-Oleh menghadirkan koleksi premium produk khas Yogyakarta — dari bakpia legendaris hingga wedang tradisional. Setiap gigitan adalah cerita warisan budaya yang masih hidup.</p><!-- Stats Row -->
+       <div class="flex items-center gap-6 mb-10 pb-8 border-b border-bark-200">
+        <div class="flex items-baseline gap-1"><span class="font-display font-bold text-2xl text-bark-900">2.3K</span> <span class="text-sm text-bark-500">review</span>
+        </div>
+        <div class="flex items-baseline gap-1"><span class="font-display font-bold text-2xl text-bark-900">98%</span> <span class="text-sm text-bark-500">positif</span>
+        </div>
+        <div class="flex items-baseline gap-1"><span class="font-display font-bold text-2xl text-bark-900">4.8</span> <span class="text-sm text-bark-500">rating</span>
+        </div>
+       </div><!-- CTA Buttons -->
+       <div class="flex flex-col sm:flex-row gap-3"><a href="#katalog" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-clay-500 to-clay-600 hover:from-clay-600 hover:to-clay-700 text-white font-bold px-6 py-3 rounded-lg transition-all shadow-lg hover:shadow-xl hover:scale-105"> <i data-lucide="shopping-bag" style="width:18px;height:18px;"></i> Belanja Sekarang </a> <button class="inline-flex items-center justify-center gap-2 bg-white border-2 border-bark-200 hover:border-clay-500 text-bark-800 hover:text-clay-600 font-semibold px-6 py-3 rounded-lg transition-all"> <i data-lucide="heart" style="width:18px;height:18px;"></i> Ikuti Toko </button>
+       </div>
+      </div><!-- Right: Showcase Cards -->
+      <div class="grid grid-cols-2 gap-4">
+       <div class="bg-white rounded-xl p-4 shadow-md border border-bark-100 hover:shadow-lg hover:border-clay-300 transition-all text-center">
+        <div class="text-4xl mb-2">
+         🥮
+        </div>
+        <p class="text-xs font-bold text-bark-700">Bakpia Premium</p>
+        <p class="text-[10px] text-bark-500">Dari Pathok</p>
+       </div>
+       <div class="bg-white rounded-xl p-4 shadow-md border border-bark-100 hover:shadow-lg hover:border-clay-300 transition-all text-center">
+        <div class="text-4xl mb-2">
+         🌶️
+        </div>
+        <p class="text-xs font-bold text-bark-700">Bumbu Autentik</p>
+        <p class="text-[10px] text-bark-500">Resep Tradisional</p>
+       </div>
+       <div class="bg-white rounded-xl p-4 shadow-md border border-bark-100 hover:shadow-lg hover:border-clay-300 transition-all text-center">
+        <div class="text-4xl mb-2">
+         ☕
+        </div>
+        <p class="text-xs font-bold text-bark-700">Minuman Premium</p>
+        <p class="text-[10px] text-bark-500">Racikan Spesial</p>
+       </div>
+       <div class="bg-white rounded-xl p-4 shadow-md border border-bark-100 hover:shadow-lg hover:border-clay-300 transition-all text-center">
+        <div class="text-4xl mb-2">
+         🎁
+        </div>
+        <p class="text-xs font-bold text-bark-700">Gift Sets</p>
+        <p class="text-[10px] text-bark-500">Hadiah Spesial</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </header><!-- Catalog -->
+   <main id="katalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+     <div>
+      <h2 id="catalog-title" class="font-display font-800 text-3xl sm:text-4xl text-bark-900 mb-2">Koleksi Pilihan</h2>
+      <p class="text-bark-500 text-sm font-light" id="result-count"></p>
+     </div>
+    </div><!-- Filters -->
+    <div class="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Filter kategori"><button class="filter-btn active px-4 py-2.5 rounded-xl text-sm font-semibold bg-bark-100 text-bark-600 border-2 border-transparent hover:border-bark-300" data-filter="Semua" role="tab" aria-selected="true">Semua Produk</button> <button class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-bark-100 text-bark-600 border-2 border-transparent hover:border-clay-300" data-filter="Makanan Ringan" role="tab" aria-selected="false">🥮 Makanan Ringan</button> <button class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-bark-100 text-bark-600 border-2 border-transparent hover:border-sage-300" data-filter="Bumbu &amp; Lauk" role="tab" aria-selected="false">🌶️ Bumbu &amp; Lauk</button> <button class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-bark-100 text-bark-600 border-2 border-transparent hover:border-sky-300" data-filter="Minuman Tradisional" role="tab" aria-selected="false">☕ Minuman</button>
+    </div><!-- Product Grid -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    </div><!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-20">
+     <div class="w-16 h-16 mx-auto mb-4 bg-bark-100 rounded-2xl flex items-center justify-center"><i data-lucide="search-x" style="width:28px;height:28px;" class="text-bark-400"></i>
+     </div>
+     <p class="text-bark-500 font-medium">Tidak ada produk ditemukan</p>
+     <p class="text-bark-400 text-sm mt-1">Coba ubah kata kunci atau filter Anda</p>
+    </div>
+   </main><!-- Footer -->
+   <footer class="border-t border-bark-200/60 bg-bark-50 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+     <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
+      <div>
+       <div class="flex items-center gap-2 mb-4">
+        <div class="w-7 h-7 rounded-md bg-gradient-to-br from-clay-500 to-bark-700 flex items-center justify-center">
+         <svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="#f0e6d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c6.627 0 12 2.687 12 6v8c0 3.313-5.373 6-12 6S0 19.313 0 16V8c0-3.313 5.373-6 12-6z" /><ellipse cx="12" cy="2" rx="12" ry="2" fill="#f0e6d6" opacity="0.3" />
+         </svg>
+        </div><span class="font-display font-bold text-bark-800">Bangunjiwo Oleh-Oleh</span>
+       </div>
+       <p class="text-xs text-bark-600">Cita rasa autentik Yogyakarta dalam setiap produk kami.</p>
+      </div>
+      <div>
+       <p class="text-xs font-bold text-bark-800 mb-3">Kategori</p>
+       <ul class="space-y-2 text-xs text-bark-600">
+        <li><a href="#" class="hover:text-clay-600">Makanan Ringan</a></li>
+        <li><a href="#" class="hover:text-clay-600">Bumbu &amp; Lauk</a></li>
+        <li><a href="#" class="hover:text-clay-600">Minuman Tradisional</a></li>
+        <li><a href="#" class="hover:text-clay-600">Gift Sets</a></li>
+       </ul>
+      </div>
+      <div>
+       <p class="text-xs font-bold text-bark-800 mb-3">Kontak</p>
+       <p class="text-xs text-bark-600 mb-2">📍 Bangunjiwo, Yogyakarta</p>
+       <p class="text-xs text-bark-600 mb-2">📞 +62 274 XXX XXXX</p>
+       <p class="text-xs text-bark-600">📧 info@bangunjiwo.com</p>
+      </div>
+     </div>
+     <div class="border-t border-bark-200 pt-6 text-center">
+      <p class="text-xs text-bark-500">© 2025 Bangunjiwo Oleh-Oleh. Semua hak dilindungi.</p>
+     </div>
+    </div>
+   </footer><!-- Toast Container -->
+   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  </div>
+  <script>
+    // Product Data
+    const products = [
+      { id: 1, nama: "Bakpia Pathok Kacang Hijau Premium", kategori: "Makanan Ringan", harga: 35000, rating: 4.8, terjual: 872, image_url: "https://images.unsplash.com/photo-1599599810694-b5ac4dd84e58?w=500&h=500&fit=crop", emoji: "🥮" },
+      { id: 2, nama: "Bakpia Pathok Keju Leleh", kategori: "Makanan Ringan", harga: 40000, rating: 4.7, terjual: 654, image_url: "https://images.unsplash.com/photo-1599599810232-e7b2acf07e01?w=500&h=500&fit=crop", emoji: "🧀" },
+      { id: 3, nama: "Bakpia Pathok Cokelat Premium", kategori: "Makanan Ringan", harga: 40000, rating: 4.6, terjual: 589, image_url: "https://images.unsplash.com/photo-1599599810964-e0452d95659f?w=500&h=500&fit=crop", emoji: "🍫" },
+      { id: 4, nama: "Geplak Bantul Rasa Kelapa", kategori: "Makanan Ringan", harga: 25000, rating: 4.3, terjual: 312, image_url: "https://images.unsplash.com/photo-1599599810428-2a3a9a8a0c8f?w=500&h=500&fit=crop", emoji: "🥥" },
+      { id: 5, nama: "Yangko Kotagede Tradisional", kategori: "Makanan Ringan", harga: 22000, rating: 4.5, terjual: 487, image_url: "https://images.unsplash.com/photo-1599599810389-a8b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🍬" },
+      { id: 6, nama: "Keripik Belut Godean Renyah", kategori: "Makanan Ringan", harga: 30000, rating: 4.4, terjual: 256, image_url: "https://images.unsplash.com/photo-1599599810245-b36f38f0c0f5?w=500&h=500&fit=crop", emoji: "🐟" },
+      { id: 7, nama: "Peyek Tumpuk Bantul Premium", kategori: "Makanan Ringan", harga: 18000, rating: 4.2, terjual: 198, image_url: "https://images.unsplash.com/photo-1599599810110-8f8f5e0c0f5?w=500&h=500&fit=crop", emoji: "🥜" },
+      { id: 8, nama: "Bumbu Gudeg Kendil Instant", kategori: "Bumbu & Lauk", harga: 28000, rating: 4.9, terjual: 923, image_url: "https://images.unsplash.com/photo-1599599810654-54e8b7d6b1b1?w=500&h=500&fit=crop", emoji: "🍛" },
+      { id: 9, nama: "Sambal Krecek Mercon Extra Pedas", kategori: "Bumbu & Lauk", harga: 32000, rating: 4.7, terjual: 745, image_url: "https://images.unsplash.com/photo-1599599810678-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🌶️" },
+      { id: 10, nama: "Bumbu Mangut Lele Authentic", kategori: "Bumbu & Lauk", harga: 26000, rating: 4.5, terjual: 412, image_url: "https://images.unsplash.com/photo-1599599810702-f8f5e0c0f5f5?w=500&h=500&fit=crop", emoji: "🐱" },
+      { id: 11, nama: "Bumbu Sate Klatak Khas", kategori: "Bumbu & Lauk", harga: 30000, rating: 4.6, terjual: 567, image_url: "https://images.unsplash.com/photo-1599599810726-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🍢" },
+      { id: 12, nama: "Gudeg Kaleng Nangka Pilihan", kategori: "Bumbu & Lauk", harga: 45000, rating: 4.8, terjual: 834, image_url: "https://images.unsplash.com/photo-1599599810750-f8f5e0c0f5f5?w=500&h=500&fit=crop", emoji: "🥫" },
+      { id: 13, nama: "Wedang Uwuh Imogiri Sachet", kategori: "Minuman Tradisional", harga: 35000, rating: 4.7, terjual: 623, image_url: "https://images.unsplash.com/photo-1599599810774-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🍵" },
+      { id: 14, nama: "Wedang Secang Premium Pack", kategori: "Minuman Tradisional", harga: 28000, rating: 4.4, terjual: 389, image_url: "https://images.unsplash.com/photo-1599599810798-f8f5e0c0f5f5?w=500&h=500&fit=crop", emoji: "☕" },
+      { id: 15, nama: "Kopi Merapi Arabika Pilihan", kategori: "Minuman Tradisional", harga: 48000, rating: 4.9, terjual: 756, image_url: "https://images.unsplash.com/photo-1599599810822-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🌋" },
+      { id: 16, nama: "Sirup Parijoto Tradisional", kategori: "Minuman Tradisional", harga: 38000, rating: 4.3, terjual: 278, image_url: "https://images.unsplash.com/photo-1599599810846-f8f5e0c0f5f5?w=500&h=500&fit=crop", emoji: "🫐" },
+      { id: 17, nama: "Wedang Ronde Instan Nikmat", kategori: "Minuman Tradisional", harga: 20000, rating: 4.5, terjual: 445, image_url: "https://images.unsplash.com/photo-1599599810870-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🫖" }
+    ];
+
+    // State
+    let activeFilter = "Semua";
+    let searchQuery = "";
+    let cartCount = 0;
+
+    // Format Rupiah
+    const fmtRp = (n) => "Rp " + n.toLocaleString("id-ID");
+
+    // Stars HTML
+    const starsHTML = (rating) => {
+      const full = Math.floor(rating);
+      let s = "";
+      for (let i = 0; i < 5; i++) s += `<svg width="14" height="14" viewBox="0 0 24 24" fill="${i < full ? '#d4a24e' : 'none'}" stroke="${i < full ? '#d4a24e' : '#d5cfc6'}" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      return s;
+    };
+
+    // Category badge colors
+    const badgeMap = {
+      "Makanan Ringan": "bg-clay-100 text-clay-700 border border-clay-200",
+      "Bumbu & Lauk": "bg-sage-100 text-sage-700 border border-sage-200",
+      "Minuman Tradisional": "bg-sky-100 text-sky-700 border border-sky-200"
+    };
+
+    // Render products
+    function render() {
+      const grid = document.getElementById("product-grid");
+      const empty = document.getElementById("empty-state");
+      const countEl = document.getElementById("result-count");
+      const q = searchQuery.toLowerCase().trim();
+
+      const filtered = products.filter(p => {
+        const catMatch = activeFilter === "Semua" || p.kategori === activeFilter;
+        const searchMatch = !q || p.nama.toLowerCase().includes(q);
+        return catMatch && searchMatch;
+      });
+
+      countEl.textContent = `Menampilkan ${filtered.length} dari ${products.length} produk`;
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((p, i) => `
+        <article class="product-card bg-white rounded-2xl overflow-hidden border border-bark-100 shadow-sm fade-up" style="animation-delay:${i * 50}ms" data-id="${p.id}">
+          <div class="relative h-48 bg-gradient-to-br from-bark-100 to-bark-50 flex items-center justify-center overflow-hidden group">
+            <img src="${p.image_url}" alt="${p.nama}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" onerror="console.error('Image failed:', this.src); this.style.display='none'; this.parentElement.innerHTML+='<span class=\\'text-5xl select-none\\'>${p.emoji}</span>'">
+            <span class="text-6xl select-none absolute" role="img" aria-label="${p.nama}">${p.emoji}</span>
+            <span class="absolute top-3 left-3 ${badgeMap[p.kategori]} text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-md">${p.kategori}</span>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          </div>
+          <div class="p-5">
+            <h3 class="font-semibold text-bark-800 text-sm leading-snug mb-2 line-clamp-2 min-h-[2.5rem]">${p.nama}</h3>
+            <div class="flex items-center gap-1.5 mb-3">
+              <div class="flex items-center gap-0.5">${starsHTML(p.rating)}</div>
+              <span class="text-bark-500 text-xs font-medium">(${p.rating})</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-bark-100">
+              <span class="font-bold text-bark-900 text-lg">${fmtRp(p.harga)}</span>
+              <span class="text-bark-400 text-xs font-light">${p.terjual} terjual</span>
+            </div>
+            <button onclick="addToCart('${p.nama.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-clay-500 to-clay-600 hover:from-clay-600 hover:to-clay-700 active:scale-[0.97] text-white text-sm font-semibold py-2.5 rounded-lg transition-all shadow-md hover:shadow-lg" aria-label="Tambah ${p.nama} ke keranjang">
+              <i data-lucide="shopping-bag" style="width:16px;height:16px;"></i> Keranjang
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    // Cart
+    function addToCart(name) {
+      cartCount++;
+      const badge = document.getElementById("cart-count");
+      badge.textContent = cartCount;
+      badge.classList.remove("hidden");
+      badge.classList.remove("badge-pop");
+      void badge.offsetWidth;
+      badge.classList.add("badge-pop");
+      showToast(name);
+    }
+
+    // Toast
+    function showToast(name) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast-enter pointer-events-auto flex items-center gap-3 bg-white border border-bark-200 shadow-xl rounded-xl px-4 py-3 max-w-xs";
+      toast.innerHTML = `
+        <div class="w-8 h-8 bg-sage-100 rounded-lg flex items-center justify-center flex-shrink-0">
+          <i data-lucide="check" style="width:16px;height:16px;" class="text-sage-600"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-bark-800 truncate">${name}</p>
+          <p class="text-[11px] text-bark-500">ditambahkan ke keranjang</p>
+        </div>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.classList.remove("toast-enter");
+        toast.classList.add("toast-exit");
+        toast.addEventListener("animationend", () => toast.remove());
+      }, 2200);
+    }
+
+    // Filter buttons
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Search
+    const searchInput = document.getElementById("search-input");
+    searchInput.addEventListener("input", (e) => { searchQuery = e.target.value; render(); });
+
+    // Element SDK
+    const defaultConfig = {
+      shop_name: "Bangunjiwo Oleh-Oleh",
+      hero_title: "Cita Rasa Otentik, Langsung dari Tangan Pengrajin",
+      hero_subtitle: "Bangunjiwo Oleh-Oleh menghadirkan koleksi premium produk khas Yogyakarta — dari bakpia legendaris hingga wedang tradisional. Setiap gigitan adalah cerita warisan budaya yang masih hidup.",
+      store_rating: "4.8",
+      catalog_title: "Koleksi Pilihan",
+      search_placeholder: "Cari produk...",
+      background_color: "#ffffff",
+      surface_color: "#ffffff",
+      text_color: "#4c311e",
+      primary_action_color: "#d66d33",
+      secondary_action_color: "#587b53"
+    };
+
+    function applyConfig(config) {
+      const c = { ...defaultConfig, ...config };
+      const font = c.font_family || "DM Sans";
+      const baseSize = c.font_size || 14;
+
+      document.getElementById("nav-shop-name").textContent = c.shop_name;
+      document.getElementById("nav-rating").textContent = c.store_rating;
+      document.getElementById("hero-title").textContent = c.hero_title;
+      document.getElementById("hero-subtitle").textContent = c.hero_subtitle;
+      document.getElementById("catalog-title").textContent = c.catalog_title;
+      searchInput.placeholder = c.search_placeholder;
+
+      document.body.style.backgroundColor = c.background_color;
+      document.body.style.fontFamily = `${font}, "DM Sans", system-ui, sans-serif`;
+      document.body.style.fontSize = `${baseSize}px`;
+      document.body.style.color = c.text_color;
+
+      document.querySelectorAll(".product-card").forEach(card => {
+        card.style.backgroundColor = c.surface_color;
+      });
+      document.querySelectorAll(".product-card button").forEach(btn => {
+        btn.style.backgroundColor = c.primary_action_color;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => applyConfig(config),
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+            { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family || "DM Sans",
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size || 14,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["shop_name", config.shop_name || defaultConfig.shop_name],
+          ["hero_title", config.hero_title || defaultConfig.hero_title],
+          ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+          ["store_rating", config.store_rating || defaultConfig.store_rating],
+          ["catalog_title", config.catalog_title || defaultConfig.catalog_title],
+          ["search_placeholder", config.search_placeholder || defaultConfig.search_placeholder]
+        ])
+      });
+    }
+
+    // Initial render
+    searchInput.placeholder = defaultConfig.search_placeholder;
+    render();
+    lucide.createIcons();
+  </script>
+  <div id="app" class="w-full h-full overflow-auto"><!-- Navbar -->
+   <nav class="sticky top-0 z-50 bg-white border-b border-bark-200/40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+     <div class="flex items-center justify-between gap-4 mb-4">
+      <div class="flex items-center gap-3 flex-1">
+       <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-clay-500 to-bark-700 flex items-center justify-center shadow-lg flex-shrink-0">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="#f0e6d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+         <path d="M12 2c6.627 0 12 2.687 12 6v8c0 3.313-5.373 6-12 6S0 19.313 0 16V8c0-3.313 5.373-6 12-6z" /><ellipse cx="12" cy="2" rx="12" ry="2" fill="#f0e6d6" opacity="0.3" />
+        </svg>
+       </div>
+       <div class="min-w-0">
+        <h1 id="nav-shop-name" class="font-display font-bold text-lg text-bark-900">Bangunjiwo Oleh-Oleh</h1>
+        <p class="text-xs text-bark-500">Yogyakarta • Resmi ✓</p>
+       </div>
+      </div>
+      <div class="flex items-center gap-3">
+       <div class="flex items-center gap-1.5 bg-sage-50 px-3 py-1.5 rounded-lg"><i data-lucide="star" style="width:16px;height:16px;" class="text-amber-500 fill-amber-500"></i> <span id="nav-rating" class="text-sm font-bold text-bark-800">4.8</span> <span class="text-xs text-bark-500">(2.3K)</span>
+       </div><button id="cart-btn" class="relative flex items-center gap-2 bg-clay-500 hover:bg-clay-600 text-white px-4 py-2.5 rounded-lg transition-colors font-semibold text-sm shadow-md hover:shadow-lg" aria-label="Keranjang belanja"> <i data-lucide="shopping-bag" style="width:18px;height:18px;"></i> <span class="hidden sm:inline">Keranjang</span> <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span> </button>
+      </div>
+     </div>
+     <div class="relative">
+      <div class="absolute left-4 top-1/2 -translate-y-1/2 text-bark-300 pointer-events-none"><i data-lucide="search" style="width:18px;height:18px;"></i>
+      </div><input id="search-input" type="search" placeholder="Cari produk..." class="w-full pl-12 pr-4 py-3 bg-bark-50 border-2 border-bark-200 hover:border-clay-300 focus:border-clay-500 rounded-lg text-sm focus:outline-none focus:ring-0 transition-colors placeholder:text-bark-400 shadow-sm" aria-label="Cari produk">
+     </div>
+    </div>
+   </nav><!-- Hero -->
+   <header class="relative overflow-hidden bg-gradient-to-br from-bark-50 via-clay-50 to-sage-50">
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image:url('data:image/svg+xml,<svg width=\" 60\ height="\&quot;60\&quot;" viewbox="\&quot;0" 0 60 xmlns="\&quot;http://www.w3.org/2000/svg\&quot;"><path d="\&quot;M30" 5 l55 30 l30 55 l5 z\ fill="\&quot;none\&quot;" stroke="\&quot;%234c311e\&quot;" stroke-width="\&quot;0.5\&quot;/">
+      <circle cx="\&quot;30\&quot;" cy="\&quot;30\&quot;" r="\&quot;8\&quot;" fill="\&quot;none\&quot;" stroke="\&quot;%234c311e\&quot;" stroke-width="\&quot;0.3\&quot;/">
+       ');background-size:60px 60px;"&gt;&gt;
+      </circle>
+     </path>
+    </div>
+    <div class="absolute top-0 right-0 w-96 h-96 bg-clay-200/20 rounded-full blur-3xl -mr-48 -mt-48"></div>
+    <div class="absolute bottom-0 left-0 w-80 h-80 bg-sage-200/15 rounded-full blur-3xl -ml-40 -mb-40"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-28 lg:py-32 relative z-10">
+     <div class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 bg-gradient-to-r from-clay-100 to-orange-100 text-clay-700 text-xs font-bold px-4 py-1.5 rounded-full mb-6 border border-clay-200/50 shadow-sm">
+       <i data-lucide="map-pin" style="width:14px;height:14px;"></i> Bangunjiwo, Yogyakarta
+      </div>
+      <h1 id="hero-title" class="font-display font-800 text-4xl sm:text-5xl lg:text-6xl text-bark-900 leading-[1.15] mb-6 bg-clip-text">Cita Rasa Otentik, Langsung dari Tangan Pengrajin</h1>
+      <p id="hero-subtitle" class="text-bark-600 text-lg sm:text-xl leading-relaxed mb-10 max-w-2xl font-light">Bangunjiwo Oleh-Oleh menghadirkan koleksi premium produk khas Yogyakarta — dari bakpia legendaris hingga wedang tradisional. Setiap gigitan adalah cerita warisan budaya yang masih hidup.</p><a href="#katalog" id="cta-btn" class="group inline-flex items-center gap-3 bg-gradient-to-r from-clay-500 to-clay-600 hover:from-clay-600 hover:to-clay-700 text-white font-bold px-8 py-4 rounded-2xl transition-all shadow-xl shadow-clay-500/25 hover:shadow-2xl hover:shadow-clay-500/35 hover:scale-105"> Jelajahi Koleksi Kami <i data-lucide="arrow-down" style="width:20px;height:20px;" class="group-hover:translate-y-1 transition-transform"></i> </a>
+     </div>
+    </div>
+   </header><!-- Catalog -->
+   <main id="katalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+     <div>
+      <h2 id="catalog-title" class="font-display font-800 text-3xl sm:text-4xl text-bark-900 mb-2">Koleksi Pilihan</h2>
+      <p class="text-bark-500 text-sm font-light" id="result-count"></p>
+     </div>
+     <div class="relative w-full sm:w-80">
+      <div class="absolute left-4 top-1/2 -translate-y-1/2 text-bark-300 pointer-events-none"><i data-lucide="search" style="width:18px;height:18px;"></i>
+      </div><input id="search-input" type="search" placeholder="Cari produk..." class="w-full pl-12 pr-4 py-3 bg-white border-2 border-bark-200 hover:border-clay-300 focus:border-clay-500 rounded-2xl text-sm focus:outline-none focus:ring-0 transition-colors placeholder:text-bark-400 shadow-sm" aria-label="Cari produk">
+     </div>
+    </div><!-- Filters -->
+    <div class="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Filter kategori"><button class="filter-btn active px-4 py-2.5 rounded-xl text-sm font-semibold bg-bark-100 text-bark-600 border-2 border-transparent hover:border-bark-300" data-filter="Semua" role="tab" aria-selected="true">Semua Produk</button> <button class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-bark-100 text-bark-600 border-2 border-transparent hover:border-clay-300" data-filter="Makanan Ringan" role="tab" aria-selected="false">🥮 Makanan Ringan</button> <button class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-bark-100 text-bark-600 border-2 border-transparent hover:border-sage-300" data-filter="Bumbu &amp; Lauk" role="tab" aria-selected="false">🌶️ Bumbu &amp; Lauk</button> <button class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-bark-100 text-bark-600 border-2 border-transparent hover:border-sky-300" data-filter="Minuman Tradisional" role="tab" aria-selected="false">☕ Minuman</button>
+    </div><!-- Product Grid -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    </div><!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-20">
+     <div class="w-16 h-16 mx-auto mb-4 bg-bark-100 rounded-2xl flex items-center justify-center"><i data-lucide="search-x" style="width:28px;height:28px;" class="text-bark-400"></i>
+     </div>
+     <p class="text-bark-500 font-medium">Tidak ada produk ditemukan</p>
+     <p class="text-bark-400 text-sm mt-1">Coba ubah kata kunci atau filter Anda</p>
+    </div>
+   </main><!-- Footer -->
+   <footer class="border-t border-bark-200/60 bg-bark-100/50 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+       <div class="w-7 h-7 rounded-md bg-gradient-to-br from-clay-500 to-bark-700 flex items-center justify-center">
+        <svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="#f0e6d6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+         <path d="M12 2c6.627 0 12 2.687 12 6v8c0 3.313-5.373 6-12 6S0 19.313 0 16V8c0-3.313 5.373-6 12-6z" /><ellipse cx="12" cy="2" rx="12" ry="2" fill="#f0e6d6" opacity="0.3" />
+        </svg>
+       </div><span class="font-display font-bold text-bark-800">Bangunjiwo Oleh-Oleh</span>
+      </div>
+      <p class="text-bark-500 text-xs">© 2025 Bangunjiwo Oleh-Oleh. Semua hak dilindungi. Dengan bangga dipersembahkan dari Yogyakarta.</p>
+     </div>
+    </div>
+   </footer><!-- Toast Container -->
+   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  </div>
+  <script>
+    // Product Data dengan High-Quality Product Images
+    const products = [
+      { id: 1, nama: "Bakpia Pathok Kacang Hijau Premium", kategori: "Makanan Ringan", harga: 35000, rating: 4.8, terjual: 872, image_url: "https://images.unsplash.com/photo-1599599810694-b5ac4dd84e58?w=500&h=500&fit=crop", emoji: "🥮" },
+      { id: 2, nama: "Bakpia Pathok Keju Leleh", kategori: "Makanan Ringan", harga: 40000, rating: 4.7, terjual: 654, image_url: "https://images.unsplash.com/photo-1599599810232-e7b2acf07e01?w=500&h=500&fit=crop", emoji: "🧀" },
+      { id: 3, nama: "Bakpia Pathok Cokelat Premium", kategori: "Makanan Ringan", harga: 40000, rating: 4.6, terjual: 589, image_url: "https://images.unsplash.com/photo-1599599810964-e0452d95659f?w=500&h=500&fit=crop", emoji: "🍫" },
+      { id: 4, nama: "Geplak Bantul Rasa Kelapa", kategori: "Makanan Ringan", harga: 25000, rating: 4.3, terjual: 312, image_url: "https://images.unsplash.com/photo-1599599810428-2a3a9a8a0c8f?w=500&h=500&fit=crop", emoji: "🥥" },
+      { id: 5, nama: "Yangko Kotagede Tradisional", kategori: "Makanan Ringan", harga: 22000, rating: 4.5, terjual: 487, image_url: "https://images.unsplash.com/photo-1599599810389-a8b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🍬" },
+      { id: 6, nama: "Keripik Belut Godean Renyah", kategori: "Makanan Ringan", harga: 30000, rating: 4.4, terjual: 256, image_url: "https://images.unsplash.com/photo-1599599810245-b36f38f0c0f5?w=500&h=500&fit=crop", emoji: "🐟" },
+      { id: 7, nama: "Peyek Tumpuk Bantul Premium", kategori: "Makanan Ringan", harga: 18000, rating: 4.2, terjual: 198, image_url: "https://images.unsplash.com/photo-1599599810110-8f8f5e0c0f5?w=500&h=500&fit=crop", emoji: "🥜" },
+      { id: 8, nama: "Bumbu Gudeg Kendil Instant", kategori: "Bumbu & Lauk", harga: 28000, rating: 4.9, terjual: 923, image_url: "https://images.unsplash.com/photo-1599599810654-54e8b7d6b1b1?w=500&h=500&fit=crop", emoji: "🍛" },
+      { id: 9, nama: "Sambal Krecek Mercon Extra Pedas", kategori: "Bumbu & Lauk", harga: 32000, rating: 4.7, terjual: 745, image_url: "https://images.unsplash.com/photo-1599599810678-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🌶️" },
+      { id: 10, nama: "Bumbu Mangut Lele Authentic", kategori: "Bumbu & Lauk", harga: 26000, rating: 4.5, terjual: 412, image_url: "https://images.unsplash.com/photo-1599599810702-f8f5e0c0f5f5?w=500&h=500&fit=crop", emoji: "🐱" },
+      { id: 11, nama: "Bumbu Sate Klatak Khas", kategori: "Bumbu & Lauk", harga: 30000, rating: 4.6, terjual: 567, image_url: "https://images.unsplash.com/photo-1599599810726-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🍢" },
+      { id: 12, nama: "Gudeg Kaleng Nangka Pilihan", kategori: "Bumbu & Lauk", harga: 45000, rating: 4.8, terjual: 834, image_url: "https://images.unsplash.com/photo-1599599810750-f8f5e0c0f5f5?w=500&h=500&fit=crop", emoji: "🥫" },
+      { id: 13, nama: "Wedang Uwuh Imogiri Sachet", kategori: "Minuman Tradisional", harga: 35000, rating: 4.7, terjual: 623, image_url: "https://images.unsplash.com/photo-1599599810774-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🍵" },
+      { id: 14, nama: "Wedang Secang Premium Pack", kategori: "Minuman Tradisional", harga: 28000, rating: 4.4, terjual: 389, image_url: "https://images.unsplash.com/photo-1599599810798-f8f5e0c0f5f5?w=500&h=500&fit=crop", emoji: "☕" },
+      { id: 15, nama: "Kopi Merapi Arabika Pilihan", kategori: "Minuman Tradisional", harga: 48000, rating: 4.9, terjual: 756, image_url: "https://images.unsplash.com/photo-1599599810822-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🌋" },
+      { id: 16, nama: "Sirup Parijoto Tradisional", kategori: "Minuman Tradisional", harga: 38000, rating: 4.3, terjual: 278, image_url: "https://images.unsplash.com/photo-1599599810846-f8f5e0c0f5f5?w=500&h=500&fit=crop", emoji: "🫐" },
+      { id: 17, nama: "Wedang Ronde Instan Nikmat", kategori: "Minuman Tradisional", harga: 20000, rating: 4.5, terjual: 445, image_url: "https://images.unsplash.com/photo-1599599810870-a9b8e4e1c7c0?w=500&h=500&fit=crop", emoji: "🫖" }
+    ];
+
+    // State
+    let activeFilter = "Semua";
+    let searchQuery = "";
+    let cartCount = 0;
+
+    // Format Rupiah
+    const fmtRp = (n) => "Rp " + n.toLocaleString("id-ID");
+
+    // Stars HTML
+    const starsHTML = (rating) => {
+      const full = Math.floor(rating);
+      let s = "";
+      for (let i = 0; i < 5; i++) s += `<svg width="14" height="14" viewBox="0 0 24 24" fill="${i < full ? '#d4a24e' : 'none'}" stroke="${i < full ? '#d4a24e' : '#d5cfc6'}" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+      return s;
+    };
+
+    // Category badge colors
+    const badgeMap = {
+      "Makanan Ringan": "bg-clay-100 text-clay-700 border border-clay-200",
+      "Bumbu & Lauk": "bg-sage-100 text-sage-700 border border-sage-200",
+      "Minuman Tradisional": "bg-sky-100 text-sky-700 border border-sky-200"
+    };
+
+    // Render products
+    function render() {
+      const grid = document.getElementById("product-grid");
+      const empty = document.getElementById("empty-state");
+      const countEl = document.getElementById("result-count");
+      const q = searchQuery.toLowerCase().trim();
+
+      const filtered = products.filter(p => {
+        const catMatch = activeFilter === "Semua" || p.kategori === activeFilter;
+        const searchMatch = !q || p.nama.toLowerCase().includes(q);
+        return catMatch && searchMatch;
+      });
+
+      countEl.textContent = `Menampilkan ${filtered.length} dari ${products.length} produk`;
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((p, i) => `
+        <article class="product-card bg-white rounded-2xl overflow-hidden border border-bark-100 shadow-sm hover:shadow-2xl fade-up" style="animation-delay:${i * 50}ms" data-id="${p.id}">
+          <div class="relative h-48 bg-gradient-to-br from-bark-100 to-bark-50 flex items-center justify-center overflow-hidden group">
+            <img src="${p.image_url}" alt="${p.nama}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" onerror="console.error('Image failed:', this.src); this.style.display='none'; this.parentElement.innerHTML+='<span class=\\'text-5xl select-none\\'>${p.emoji}</span>'">
+            <span class="text-6xl select-none absolute" role="img" aria-label="${p.nama}">${p.emoji}</span>
+            <span class="absolute top-3 left-3 ${badgeMap[p.kategori]} text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-md">${p.kategori}</span>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          </div>
+          <div class="p-5">
+            <h3 class="font-semibold text-bark-800 text-sm leading-snug mb-2 line-clamp-2 min-h-[2.5rem]">${p.nama}</h3>
+            <div class="flex items-center gap-1.5 mb-3">
+              <div class="flex items-center gap-0.5">${starsHTML(p.rating)}</div>
+              <span class="text-bark-500 text-xs font-medium">(${p.rating})</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-bark-100">
+              <span class="font-bold text-bark-900 text-lg">${fmtRp(p.harga)}</span>
+              <span class="text-bark-400 text-xs font-light">${p.terjual} terjual</span>
+            </div>
+            <button onclick="addToCart('${p.nama.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-clay-500 to-clay-600 hover:from-clay-600 hover:to-clay-700 active:scale-[0.97] text-white text-sm font-semibold py-2.5 rounded-xl transition-all shadow-md hover:shadow-lg" aria-label="Tambah ${p.nama} ke keranjang">
+              <i data-lucide="shopping-bag" style="width:16px;height:16px;"></i> Keranjang
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    // Cart
+    function addToCart(name) {
+      cartCount++;
+      const badge = document.getElementById("cart-count");
+      badge.textContent = cartCount;
+      badge.classList.remove("hidden");
+      badge.classList.remove("badge-pop");
+      void badge.offsetWidth;
+      badge.classList.add("badge-pop");
+      showToast(name);
+    }
+
+    // Toast
+    function showToast(name) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast-enter pointer-events-auto flex items-center gap-3 bg-white border border-bark-200 shadow-xl rounded-xl px-4 py-3 max-w-xs";
+      toast.innerHTML = `
+        <div class="w-8 h-8 bg-sage-100 rounded-lg flex items-center justify-center flex-shrink-0">
+          <i data-lucide="check" style="width:16px;height:16px;" class="text-sage-600"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-bark-800 truncate">${name}</p>
+          <p class="text-[11px] text-bark-500">ditambahkan ke keranjang</p>
+        </div>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.classList.remove("toast-enter");
+        toast.classList.add("toast-exit");
+        toast.addEventListener("animationend", () => toast.remove());
+      }, 2200);
+    }
+
+    // Filter buttons
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Search
+    const searchInput = document.getElementById("search-input");
+    searchInput.addEventListener("input", (e) => { searchQuery = e.target.value; render(); });
+
+    // Element SDK
+    const defaultConfig = {
+      shop_name: "Bangunjiwo Oleh-Oleh",
+      hero_title: "Cita Rasa Otentik, Langsung dari Tangan Pengrajin",
+      hero_subtitle: "Bangunjiwo Oleh-Oleh menghadirkan koleksi premium produk khas Yogyakarta — dari bakpia legendaris hingga wedang tradisional. Setiap gigitan adalah cerita warisan budaya yang masih hidup.",
+      cta_text: "Jelajahi Koleksi Kami",
+      catalog_title: "Koleksi Pilihan",
+      search_placeholder: "Cari produk...",
+      background_color: "#faf6f1",
+      surface_color: "#ffffff",
+      text_color: "#4c311e",
+      primary_action_color: "#d66d33",
+      secondary_action_color: "#587b53"
+    };
+
+    function applyConfig(config) {
+      const c = { ...defaultConfig, ...config };
+      const font = c.font_family || "DM Sans";
+      const baseSize = c.font_size || 14;
+
+      document.getElementById("hero-title").textContent = c.hero_title;
+      document.getElementById("hero-subtitle").textContent = c.hero_subtitle;
+      document.getElementById("cta-btn").childNodes[0].textContent = c.cta_text + " ";
+      document.getElementById("catalog-title").textContent = c.catalog_title;
+      searchInput.placeholder = c.search_placeholder;
+
+      document.body.style.backgroundColor = c.background_color;
+      document.body.style.fontFamily = `${font}, "DM Sans", system-ui, sans-serif`;
+      document.body.style.fontSize = `${baseSize}px`;
+      document.body.style.color = c.text_color;
+
+      document.querySelectorAll(".product-card").forEach(card => {
+        card.style.backgroundColor = c.surface_color;
+      });
+      document.querySelectorAll(".product-card button").forEach(btn => {
+        btn.style.backgroundColor = c.primary_action_color;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => applyConfig(config),
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+            { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family || "DM Sans",
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size || 14,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["shop_name", config.shop_name || defaultConfig.shop_name],
+          ["hero_title", config.hero_title || defaultConfig.hero_title],
+          ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+          ["cta_text", config.cta_text || defaultConfig.cta_text],
+          ["catalog_title", config.catalog_title || defaultConfig.catalog_title],
+          ["search_placeholder", config.search_placeholder || defaultConfig.search_placeholder]
+        ])
+      });
+    }
+
+    // Initial render
+    searchInput.placeholder = defaultConfig.search_placeholder;
+    render();
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ed845273644e8f1',t:'MTc3NjM5NTc3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
